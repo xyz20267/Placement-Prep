@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Notification Tracker — KodNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --kn-background: #F7F6F3;
+      --kn-text: #111111;
+      --kn-accent: #8B0000;
+      --kn-success: #4A6B4A;
+      --kn-warning: #8B7355;
+      --kn-text-muted: rgba(17, 17, 17, 0.7);
+      --kn-border: rgba(17, 17, 17, 0.12);
+      --kn-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --kn-font-sans: Inter, system-ui, -apple-system, sans-serif;
+      --kn-text-size: 16px;
+      --kn-text-size-sm: 14px;
+      --kn-text-size-lg: 18px;
+      --kn-heading-size-xl: 40px;
+      --kn-line-height: 1.65;
+      --kn-space-1: 8px;
+      --kn-space-2: 16px;
+      --kn-space-3: 24px;
+      --kn-space-4: 40px;
+      --kn-space-5: 64px;
+      --kn-transition: 180ms ease-in-out;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: var(--kn-font-sans);
+      font-size: var(--kn-text-size);
+      line-height: var(--kn-line-height);
+      color: var(--kn-text);
+      background-color: var(--kn-background);
+    }
+    .kn-page { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top bar + nav */
+    .kn-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--kn-space-2) var(--kn-space-4);
+      border-bottom: 1px solid var(--kn-border);
+      background: var(--kn-background);
+    }
+    .kn-top-bar__brand {
+      font-family: var(--kn-font-serif);
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: var(--kn-text);
+      text-decoration: none;
+    }
+    .kn-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--kn-space-3);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .kn-nav__link {
+      font-size: var(--kn-text-size);
+      font-weight: 500;
+      color: var(--kn-text);
+      text-decoration: none;
+      padding-bottom: var(--kn-space-1);
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--kn-transition), color var(--kn-transition);
+    }
+    .kn-nav__link:hover { color: var(--kn-accent); }
+    .kn-nav__link.is-active {
+      color: var(--kn-accent);
+      border-bottom-color: var(--kn-accent);
+    }
+
+    /* Hamburger (hidden on desktop) */
+    .kn-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+      background: var(--kn-background);
+      color: var(--kn-text);
+      cursor: pointer;
+      font-size: 1.25rem;
+    }
+    .kn-nav-toggle:hover { border-color: var(--kn-text); }
+    .kn-nav-toggle[aria-expanded="true"] .kn-nav-toggle__open { display: none; }
+    .kn-nav-toggle[aria-expanded="true"] .kn-nav-toggle__close { display: block; }
+    .kn-nav-toggle .kn-nav-toggle__close { display: none; }
+
+    /* Main content */
+    .kn-main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: var(--kn-space-5) var(--kn-space-4);
+    }
+    .kn-route {
+      max-width: 720px;
+      width: 100%;
+    }
+    .kn-route__heading {
+      font-family: var(--kn-font-serif);
+      font-weight: 600;
+      font-size: var(--kn-heading-size-xl);
+      letter-spacing: 0.02em;
+      margin: 0 0 var(--kn-space-2);
+      color: var(--kn-text);
+    }
+    .kn-route__sub {
+      font-size: var(--kn-text-size-lg);
+      color: var(--kn-text-muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Landing */
+    .kn-landing {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .kn-landing__headline {
+      font-family: var(--kn-font-serif);
+      font-weight: 600;
+      font-size: clamp(32px, 5vw, 48px);
+      letter-spacing: 0.02em;
+      margin: 0 0 var(--kn-space-2);
+      color: var(--kn-text);
+      line-height: 1.2;
+    }
+    .kn-landing__sub {
+      font-size: var(--kn-text-size-lg);
+      color: var(--kn-text-muted);
+      margin: 0 0 var(--kn-space-4);
+      line-height: 1.6;
+    }
+    .kn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--kn-space-2) var(--kn-space-4);
+      font-family: inherit;
+      font-size: var(--kn-text-size);
+      font-weight: 500;
+      color: #fff;
+      background: var(--kn-accent);
+      border: 1px solid var(--kn-accent);
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--kn-transition), border-color var(--kn-transition);
+    }
+    .kn-cta:hover { background: #6d0000; border-color: #6d0000; }
+
+    /* Form (settings) */
+    .kn-form { max-width: 480px; }
+    .kn-field { margin-bottom: var(--kn-space-3); }
+    .kn-label {
+      display: block;
+      font-size: var(--kn-text-size-sm);
+      font-weight: 500;
+      color: var(--kn-text);
+      margin-bottom: var(--kn-space-1);
+    }
+    .kn-input,
+    .kn-select {
+      width: 100%;
+      padding: var(--kn-space-2);
+      font-family: inherit;
+      font-size: var(--kn-text-size);
+      color: var(--kn-text);
+      background: var(--kn-background);
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+      transition: border-color var(--kn-transition);
+    }
+    .kn-input:focus,
+    .kn-select:focus {
+      outline: none;
+      border-color: var(--kn-accent);
+    }
+    .kn-select { cursor: pointer; }
+
+    .kn-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--kn-space-1) var(--kn-space-2);
+      font-family: inherit;
+      font-size: var(--kn-text-size-sm);
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--kn-transition), border-color var(--kn-transition), color var(--kn-transition);
+    }
+    .kn-btn--primary {
+      background: #8B0000;
+      color: #fff;
+      border-color: #8B0000;
+    }
+    .kn-btn--primary:hover {
+      background: #6d0000;
+      border-color: #6d0000;
+    }
+    .kn-btn--secondary {
+      background: transparent;
+      color: var(--kn-text);
+      border-color: var(--kn-border);
+    }
+    .kn-btn--secondary:hover {
+      border-color: var(--kn-text);
+    }
+    .kn-form-actions .kn-btn--primary {
+      background: #8B0000;
+      color: #fff;
+      border-color: #8B0000;
+      padding: var(--kn-space-2) var(--kn-space-4);
+      font-size: var(--kn-text-size);
+    }
+    .kn-form-actions .kn-btn--primary:hover {
+      background: #6d0000;
+      border-color: #6d0000;
+    }
+
+    /* Empty state */
+    .kn-empty-state {
+      text-align: center;
+      padding: var(--kn-space-5) var(--kn-space-3);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .kn-empty-state__heading {
+      font-family: var(--kn-font-serif);
+      font-weight: 600;
+      font-size: var(--kn-heading-size-xl);
+      letter-spacing: 0.02em;
+      margin: 0 0 var(--kn-space-2);
+      color: var(--kn-text);
+    }
+    .kn-empty-state__sub {
+      font-size: var(--kn-text-size-lg);
+      color: var(--kn-text-muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Proof placeholder */
+    .kn-proof-placeholder {
+      padding: var(--kn-space-4);
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+      background: var(--kn-background);
+    }
+
+    /* Filter bar */
+    .kn-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--kn-space-2);
+      align-items: center;
+      margin-bottom: var(--kn-space-4);
+      padding-bottom: var(--kn-space-3);
+      border-bottom: 1px solid var(--kn-border);
+    }
+    .kn-filter-bar .kn-input { width: 180px; min-width: 0; padding: var(--kn-space-1) var(--kn-space-2); font-size: 14px; }
+    .kn-filter-bar .kn-select { width: auto; min-width: 120px; padding: var(--kn-space-1) var(--kn-space-2); font-size: 14px; }
+    .kn-dashboard { max-width: 900px; width: 100%; }
+
+    /* Job card */
+    .kn-job-cards { display: flex; flex-direction: column; gap: var(--kn-space-3); }
+    .kn-job-card {
+      padding: var(--kn-space-3);
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+      background: var(--kn-background);
+      transition: border-color var(--kn-transition);
+    }
+    .kn-job-card:hover { border-color: rgba(17, 17, 17, 0.2); }
+    .kn-job-card__title { font-family: var(--kn-font-serif); font-weight: 600; font-size: 1.125rem; margin: 0 0 var(--kn-space-1); }
+    .kn-job-card__company { font-size: 14px; color: var(--kn-text-muted); margin: 0 0 var(--kn-space-2); }
+    .kn-job-card__meta { display: flex; flex-wrap: wrap; gap: var(--kn-space-2); font-size: 14px; color: var(--kn-text-muted); margin-bottom: var(--kn-space-2); }
+    .kn-job-card__actions { display: flex; flex-wrap: wrap; gap: var(--kn-space-1); margin-top: var(--kn-space-2); }
+    .kn-job-card .kn-btn { font-size: 13px; padding: 6px 12px; }
+    .kn-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 4px;
+      border: 1px solid var(--kn-border);
+      background: transparent;
+      color: var(--kn-text-muted);
+    }
+    .kn-badge--linkedin { border-color: #0a66c2; color: #0a66c2; }
+    .kn-badge--naukri { border-color: #1c4980; color: #1c4980; }
+    .kn-badge--indeed { border-color: #2164f3; color: #2164f3; }
+    .kn-job-card__posted { font-size: 13px; color: var(--kn-text-muted); }
+    .kn-match-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+    .kn-match-badge--high { background: #4A6B4A !important; color: #fff !important; border-color: #4A6B4A !important; }
+    .kn-match-badge--mid { background: #8B7355 !important; color: #fff !important; border-color: #8B7355 !important; }
+    .kn-match-badge--neutral { background: #F7F6F3 !important; color: #111111 !important; border-color: rgba(17,17,17,0.12) !important; }
+    .kn-match-badge--low { background: #F7F6F3 !important; color: rgba(17,17,17,0.7) !important; border-color: rgba(17,17,17,0.12) !important; }
+
+    .kn-banner {
+      padding: var(--kn-space-2) var(--kn-space-3);
+      margin-bottom: var(--kn-space-3);
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+      background: var(--kn-background);
+      font-size: var(--kn-text-size-sm);
+      color: var(--kn-text-muted);
+    }
+    .kn-banner a { color: var(--kn-accent); text-decoration: none; }
+    .kn-banner a:hover { text-decoration: underline; }
+    .kn-toggle-row { display: flex; align-items: center; gap: var(--kn-space-2); margin-bottom: var(--kn-space-3); font-size: var(--kn-text-size-sm); }
+    .kn-toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--kn-accent); cursor: pointer; }
+    .kn-checkbox-group { display: flex; flex-wrap: wrap; gap: var(--kn-space-2); }
+    .kn-checkbox-group label { display: flex; align-items: center; gap: var(--kn-space-1); cursor: pointer; font-size: var(--kn-text-size-sm); }
+    .kn-checkbox-group input { width: 16px; height: 16px; accent-color: var(--kn-accent); }
+    .kn-slider-row { display: flex; align-items: center; gap: var(--kn-space-2); }
+    .kn-slider-row input[type="range"] { flex: 1; accent-color: var(--kn-accent); }
+    .kn-slider-value { min-width: 2.5em; font-size: var(--kn-text-size-sm); font-weight: 500; }
+    .kn-multi-select { min-height: 80px; }
+    .kn-form-actions { margin-top: var(--kn-space-4); }
+
+    /* Digest (email-style) */
+    .kn-digest-wrap { max-width: 640px; width: 100%; }
+    .kn-digest-card {
+      background: #fff;
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+      padding: var(--kn-space-4);
+      margin-bottom: var(--kn-space-3);
+    }
+    .kn-digest-header { margin-bottom: var(--kn-space-4); padding-bottom: var(--kn-space-3); border-bottom: 1px solid var(--kn-border); }
+    .kn-digest-header h1 { font-family: var(--kn-font-serif); font-weight: 600; font-size: 1.5rem; margin: 0 0 var(--kn-space-1); }
+    .kn-digest-header__date { font-size: var(--kn-text-size-sm); color: var(--kn-text-muted); margin: 0; }
+    .kn-digest-item {
+      padding: var(--kn-space-3) 0;
+      border-bottom: 1px solid var(--kn-border);
+    }
+    .kn-digest-item:last-of-type { border-bottom: none; }
+    .kn-digest-item__title { font-family: var(--kn-font-serif); font-weight: 600; font-size: 1rem; margin: 0 0 var(--kn-space-1); }
+    .kn-digest-item__company { font-size: var(--kn-text-size-sm); color: var(--kn-text-muted); margin: 0 0 var(--kn-space-1); }
+    .kn-digest-item__meta { font-size: var(--kn-text-size-sm); color: var(--kn-text-muted); margin: 0 0 var(--kn-space-2); }
+    .kn-digest-item__actions { margin-top: var(--kn-space-1); }
+    .kn-digest-footer { margin-top: var(--kn-space-4); padding-top: var(--kn-space-3); border-top: 1px solid var(--kn-border); font-size: var(--kn-text-size-sm); color: var(--kn-text-muted); }
+    .kn-digest-actions { display: flex; flex-wrap: wrap; gap: var(--kn-space-2); margin-bottom: var(--kn-space-3); }
+    .kn-digest-note { font-size: 12px; color: var(--kn-text-muted); margin-top: var(--kn-space-2); }
+    .kn-digest-block { padding: var(--kn-space-4); text-align: center; border: 1px solid var(--kn-border); border-radius: 6px; background: var(--kn-background); }
+    .kn-digest-block p { margin: 0 0 var(--kn-space-2); max-width: none; }
+    .kn-digest-empty { padding: var(--kn-space-4); text-align: center; }
+    .kn-digest-today { font-size: var(--kn-text-size); color: var(--kn-text-muted); margin: 0 0 var(--kn-space-3); font-weight: 500; }
+
+    .kn-toast {
+      position: fixed;
+      bottom: var(--kn-space-4);
+      left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      padding: var(--kn-space-2) var(--kn-space-4);
+      background: var(--kn-text);
+      color: var(--kn-background);
+      font-size: var(--kn-text-size-sm);
+      font-weight: 500;
+      border-radius: 6px;
+      z-index: 200;
+      opacity: 0;
+      transition: transform 180ms ease-in-out, opacity 180ms ease-in-out;
+      pointer-events: none;
+    }
+    .kn-toast.kn-toast--visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .kn-status-group { display: flex; flex-wrap: wrap; gap: var(--kn-space-1); margin-top: var(--kn-space-2); }
+    .kn-status-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 4px;
+      border: 1px solid var(--kn-border);
+      background: var(--kn-background);
+      color: var(--kn-text);
+      cursor: pointer;
+      transition: border-color var(--kn-transition), background var(--kn-transition);
+    }
+    .kn-status-btn:hover { border-color: var(--kn-text-muted); }
+    .kn-status-btn.is-active { border-width: 2px; }
+    .kn-status-btn[data-status="Not Applied"].is-active { border-color: var(--kn-text-muted); background: rgba(17,17,17,0.06); }
+    .kn-status-btn[data-status="Applied"].is-active { border-color: #0a66c2; background: rgba(10,102,194,0.1); color: #0a66c2; }
+    .kn-status-btn[data-status="Rejected"].is-active { border-color: var(--kn-accent); background: rgba(139,0,0,0.08); color: var(--kn-accent); }
+    .kn-status-btn[data-status="Selected"].is-active { border-color: var(--kn-success); background: rgba(74,107,74,0.12); color: var(--kn-success); }
+
+    .kn-test-summary { font-family: var(--kn-font-serif); font-weight: 600; font-size: 1.25rem; margin-bottom: var(--kn-space-2); }
+    .kn-test-warning { font-size: var(--kn-text-size-sm); color: var(--kn-warning); margin-bottom: var(--kn-space-3); }
+    .kn-test-list { list-style: none; margin: 0; padding: 0; }
+    .kn-test-item { display: flex; align-items: flex-start; gap: var(--kn-space-2); padding: var(--kn-space-2) 0; border-bottom: 1px solid var(--kn-border); }
+    .kn-test-item:last-child { border-bottom: none; }
+    .kn-test-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--kn-accent); cursor: pointer; }
+    .kn-test-item label { flex: 1; cursor: pointer; font-size: var(--kn-text-size); }
+    .kn-test-tooltip-trigger { display: inline-block; margin-left: var(--kn-space-1); font-size: 12px; color: var(--kn-text-muted); cursor: help; text-decoration: none; border-bottom: 1px dotted var(--kn-text-muted); }
+    .kn-test-tooltip-trigger:hover { color: var(--kn-accent); border-bottom-color: var(--kn-accent); }
+    .kn-test-actions { margin-top: var(--kn-space-4); display: flex; flex-wrap: wrap; gap: var(--kn-space-2); }
+    .kn-ship-locked { padding: var(--kn-space-4); text-align: center; border: 1px solid var(--kn-border); border-radius: 6px; background: var(--kn-background); }
+    .kn-ship-locked p { margin: 0 0 var(--kn-space-2); max-width: none; }
+    .kn-ship-unlocked { padding: var(--kn-space-4); text-align: center; }
+
+    /* Proof (jt/proof) */
+    .kn-proof-status-badge { font-family: var(--kn-font-serif); font-weight: 600; font-size: var(--kn-text-size-sm); margin: 0 0 var(--kn-space-3); padding: var(--kn-space-1) var(--kn-space-2); border-radius: 4px; display: inline-block; }
+    .kn-proof-status-badge.is-not-started { background: var(--kn-background); color: var(--kn-text-muted); border: 1px solid var(--kn-border); }
+    .kn-proof-status-badge.is-in-progress { background: rgba(200, 160, 0, 0.12); color: #8a7000; border: 1px solid rgba(200, 160, 0, 0.4); }
+    .kn-proof-status-badge.is-shipped { background: rgba(0, 120, 80, 0.12); color: var(--kn-accent); border: 1px solid rgba(0, 120, 80, 0.4); }
+    .kn-proof-shipped-msg { font-family: var(--kn-font-serif); font-size: 1.1rem; color: var(--kn-accent); margin: 0 0 var(--kn-space-3); }
+    .kn-proof-section { margin-bottom: var(--kn-space-4); }
+    .kn-proof-section-heading { font-family: var(--kn-font-serif); font-size: 1.15rem; font-weight: 600; margin: 0 0 var(--kn-space-2); }
+    .kn-proof-steps { list-style: none; margin: 0; padding: 0; }
+    .kn-proof-step { display: flex; align-items: center; gap: var(--kn-space-2); padding: var(--kn-space-1) 0; font-size: var(--kn-text-size); }
+    .kn-proof-step-status { font-size: var(--kn-text-size-sm); font-weight: 600; min-width: 80px; }
+    .kn-proof-step-status.is-completed { color: var(--kn-accent); }
+    .kn-proof-step-status.is-pending { color: var(--kn-text-muted); }
+    .kn-proof-required { font-size: var(--kn-text-size-sm); color: var(--kn-text-muted); margin: 0 0 var(--kn-space-2); }
+    .kn-proof-field { margin-bottom: var(--kn-space-3); }
+    .kn-proof-field label { display: block; font-size: var(--kn-text-size-sm); font-weight: 500; margin-bottom: var(--kn-space-1); }
+    .kn-proof-input { width: 100%; max-width: 480px; }
+    .kn-proof-error { display: block; font-size: 12px; min-height: 1.2em; margin-top: var(--kn-space-1); }
+    .kn-proof-error.is-error { color: var(--kn-warning); }
+    .kn-proof-actions { margin-top: var(--kn-space-4); }
+
+    /* Modal */
+    .kn-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: var(--kn-space-4);
+    }
+    .kn-modal-overlay.is-open { display: flex; }
+    .kn-modal {
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      padding: var(--kn-space-4);
+      background: var(--kn-background);
+      border: 1px solid var(--kn-border);
+      border-radius: 6px;
+    }
+    .kn-modal__title { font-family: var(--kn-font-serif); font-weight: 600; font-size: 1.25rem; margin: 0 0 var(--kn-space-1); }
+    .kn-modal__company { font-size: 14px; color: var(--kn-text-muted); margin: 0 0 var(--kn-space-3); }
+    .kn-modal__section { margin-bottom: var(--kn-space-3); }
+    .kn-modal__section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kn-text-muted); margin-bottom: var(--kn-space-1); }
+    .kn-modal__description { font-size: 14px; line-height: 1.6; color: var(--kn-text); margin: 0; white-space: pre-wrap; }
+    .kn-modal__skills { display: flex; flex-wrap: wrap; gap: var(--kn-space-1); margin: 0; }
+    .kn-modal__skills span { display: inline-block; padding: 4px 10px; font-size: 13px; border-radius: 4px; border: 1px solid var(--kn-border); background: var(--kn-background); }
+    .kn-modal__actions { margin-top: var(--kn-space-3); display: flex; gap: var(--kn-space-2); }
+    .kn-modal__close { margin-left: auto; }
+
+    /* Mobile: hamburger + collapsible nav */
+    @media (max-width: 768px) {
+      .kn-nav-toggle { display: flex; }
+      .kn-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: var(--kn-space-2);
+        border-bottom: 1px solid var(--kn-border);
+        background: var(--kn-background);
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: max-height var(--kn-transition), opacity var(--kn-transition);
+      }
+      .kn-nav.is-open {
+        max-height: 320px;
+        opacity: 1;
+      }
+      .kn-nav__link {
+        display: block;
+        padding: var(--kn-space-2);
+        border-bottom: none;
+        border-left: 3px solid transparent;
+      }
+      .kn-nav__link.is-active { border-left-color: var(--kn-accent); }
+      .kn-main { padding: var(--kn-space-4); }
+      .kn-route__heading { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kn-page">
+    <header class="kn-top-bar">
+      <a href="#/" class="kn-top-bar__brand">Job Notification Tracker</a>
+      <button type="button" class="kn-nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span class="kn-nav-toggle__open" aria-hidden="true">☰</span>
+        <span class="kn-nav-toggle__close" aria-hidden="true">✕</span>
+      </button>
+      <nav>
+        <ul class="kn-nav" id="nav">
+          <li><a href="#/dashboard" class="kn-nav__link" data-route="dashboard">Dashboard</a></li>
+          <li><a href="#/saved" class="kn-nav__link" data-route="saved">Saved</a></li>
+          <li><a href="#/digest" class="kn-nav__link" data-route="digest">Digest</a></li>
+          <li><a href="#/settings" class="kn-nav__link" data-route="settings">Settings</a></li>
+          <li><a href="#/proof" class="kn-nav__link" data-route="proof">Proof</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="kn-main">
+      <div class="kn-route" id="route-content"></div>
+    </main>
+
+    <div class="kn-modal-overlay" id="job-modal" aria-hidden="true">
+      <div class="kn-modal" id="job-modal-content"></div>
+    </div>
+    <div class="kn-toast" id="kn-toast" aria-live="polite"></div>
+  </div>
+
+  <script src="jobs-data.js"></script>
+  <script>
+    var JOBS = typeof JOBS_EXPORT !== 'undefined' ? JOBS_EXPORT : [];
+    var SAVED_KEY = 'jnt_saved';
+    var PREFERENCES_KEY = 'jobTrackerPreferences';
+
+    var DEFAULT_PREFERENCES = {
+      roleKeywords: '',
+      preferredLocations: [],
+      preferredMode: [],
+      experienceLevel: '',
+      skills: '',
+      minMatchScore: 40
+    };
+
+    function getPreferences() {
+      try {
+        var s = localStorage.getItem(PREFERENCES_KEY);
+        if (!s) return null;
+        var p = JSON.parse(s);
+        return {
+          roleKeywords: p.roleKeywords != null ? String(p.roleKeywords) : '',
+          preferredLocations: Array.isArray(p.preferredLocations) ? p.preferredLocations : [],
+          preferredMode: Array.isArray(p.preferredMode) ? p.preferredMode : [],
+          experienceLevel: p.experienceLevel != null ? String(p.experienceLevel) : '',
+          skills: p.skills != null ? String(p.skills) : '',
+          minMatchScore: typeof p.minMatchScore === 'number' ? Math.max(0, Math.min(100, p.minMatchScore)) : 40
+        };
+      } catch (e) { return null; }
+    }
+    function setPreferences(p) {
+      try {
+        localStorage.setItem(PREFERENCES_KEY, JSON.stringify(p));
+      } catch (e) {}
+    }
+
+    var DIGEST_KEY_PREFIX = 'jobTrackerDigest_';
+    function getDigestKey(dateStr) {
+      return DIGEST_KEY_PREFIX + (dateStr || todayStr());
+    }
+    function todayStr() {
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+    function todayDisplayStr() {
+      var d = new Date();
+      var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    }
+    function getTodayDigest() {
+      try {
+        var s = localStorage.getItem(getDigestKey());
+        return s ? JSON.parse(s) : null;
+      } catch (e) { return null; }
+    }
+    function setTodayDigest(data) {
+      try {
+        data.date = todayStr();
+        localStorage.setItem(getDigestKey(), JSON.stringify(data));
+      } catch (e) {}
+    }
+    function generateDigestData() {
+      var prefs = getPreferences();
+      if (!prefs) return null;
+      var scored = JOBS.map(function (j) {
+        return { job: j, matchScore: computeMatchScore(j, prefs) };
+      });
+      scored.sort(function (a, b) {
+        if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+        return a.job.postedDaysAgo - b.job.postedDaysAgo;
+      });
+      var top10 = scored.slice(0, 10);
+      return { date: todayStr(), jobs: top10 };
+    }
+
+    function prefillSettings() {
+      var p = getPreferences();
+      if (!p) return;
+      var roleEl = document.getElementById('role-keywords');
+      if (roleEl) roleEl.value = p.roleKeywords || '';
+      var locEl = document.getElementById('preferred-locations');
+      if (locEl && p.preferredLocations && p.preferredLocations.length) {
+        var opts = locEl.options;
+        for (var i = 0; i < opts.length; i++) {
+          opts[i].selected = p.preferredLocations.indexOf(opts[i].value) !== -1;
+        }
+      }
+      var modeChecks = document.querySelectorAll('input[name="preferred-mode"]');
+      if (modeChecks.length && p.preferredMode && p.preferredMode.length) {
+        for (var i = 0; i < modeChecks.length; i++) {
+          modeChecks[i].checked = p.preferredMode.indexOf(modeChecks[i].value) !== -1;
+        }
+      }
+      var expEl = document.getElementById('experience-level');
+      if (expEl) expEl.value = p.experienceLevel || '';
+      var skillsEl = document.getElementById('skills');
+      if (skillsEl) skillsEl.value = p.skills || '';
+      var minEl = document.getElementById('min-match-score');
+      var minValEl = document.getElementById('min-match-score-value');
+      if (minEl) {
+        minEl.value = p.minMatchScore != null ? p.minMatchScore : 40;
+        if (minValEl) minValEl.textContent = minEl.value;
+      }
+    }
+
+    function saveSettings() {
+      var roleKeywords = (document.getElementById('role-keywords') && document.getElementById('role-keywords').value) ? document.getElementById('role-keywords').value.trim() : '';
+      var locEl = document.getElementById('preferred-locations');
+      var preferredLocations = [];
+      if (locEl) {
+        for (var i = 0; i < locEl.options.length; i++) {
+          if (locEl.options[i].selected && locEl.options[i].value) preferredLocations.push(locEl.options[i].value);
+        }
+      }
+      var modeChecks = document.querySelectorAll('input[name="preferred-mode"]:checked');
+      var preferredMode = [];
+      for (var i = 0; i < modeChecks.length; i++) preferredMode.push(modeChecks[i].value);
+      var experienceLevel = (document.getElementById('experience-level') && document.getElementById('experience-level').value) ? document.getElementById('experience-level').value : '';
+      var skills = (document.getElementById('skills') && document.getElementById('skills').value) ? document.getElementById('skills').value.trim() : '';
+      var minMatchScore = 40;
+      var minEl = document.getElementById('min-match-score');
+      if (minEl) minMatchScore = Math.max(0, Math.min(100, parseInt(minEl.value, 10) || 40));
+      setPreferences({
+        roleKeywords: roleKeywords,
+        preferredLocations: preferredLocations,
+        preferredMode: preferredMode,
+        experienceLevel: experienceLevel,
+        skills: skills,
+        minMatchScore: minMatchScore
+      });
+      var btn = document.getElementById('settings-save');
+      if (btn) {
+        var orig = btn.textContent;
+        btn.textContent = 'Saved';
+        setTimeout(function () { btn.textContent = orig; }, 1500);
+      }
+    }
+
+    function getSavedIds() {
+      try {
+        var s = localStorage.getItem(SAVED_KEY);
+        return s ? JSON.parse(s) : [];
+      } catch (e) { return []; }
+    }
+    function saveJob(id) {
+      var ids = getSavedIds();
+      if (ids.indexOf(id) === -1) { ids.push(id); localStorage.setItem(SAVED_KEY, JSON.stringify(ids)); }
+    }
+    function unsaveJob(id) {
+      var ids = getSavedIds().filter(function (x) { return x !== id; });
+      localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
+    }
+    function isSaved(id) { return getSavedIds().indexOf(id) !== -1; }
+
+    var STATUS_KEY = 'jobTrackerStatus';
+    var STATUS_UPDATES_KEY = 'jobTrackerStatusUpdates';
+    var STATUS_OPTIONS = ['Not Applied', 'Applied', 'Rejected', 'Selected'];
+
+    function getJobStatus(jobId) {
+      try {
+        var o = localStorage.getItem(STATUS_KEY);
+        var obj = o ? JSON.parse(o) : {};
+        var s = obj[jobId];
+        return (s && STATUS_OPTIONS.indexOf(s) !== -1) ? s : 'Not Applied';
+      } catch (e) { return 'Not Applied'; }
+    }
+    function setJobStatus(jobId, status, job) {
+      try {
+        var o = localStorage.getItem(STATUS_KEY);
+        var obj = o ? JSON.parse(o) : {};
+        obj[jobId] = status;
+        localStorage.setItem(STATUS_KEY, JSON.stringify(obj));
+        if (status !== 'Not Applied' && (status === 'Applied' || status === 'Rejected' || status === 'Selected')) {
+          var updates = getStatusUpdates();
+          updates.unshift({
+            jobId: jobId,
+            title: job ? job.title : '',
+            company: job ? job.company : '',
+            status: status,
+            dateChanged: new Date().toISOString()
+          });
+          updates = updates.slice(0, 50);
+          localStorage.setItem(STATUS_UPDATES_KEY, JSON.stringify(updates));
+          showToast('Status updated: ' + status);
+        }
+      } catch (e) {}
+    }
+    function getStatusUpdates() {
+      try {
+        var s = localStorage.getItem(STATUS_UPDATES_KEY);
+        return s ? JSON.parse(s) : [];
+      } catch (e) { return []; }
+    }
+
+    var TEST_CHECKLIST_KEY = 'jobTrackerTestChecklist';
+    var TEST_CHECKLIST_LEN = 10;
+
+    function getTestChecklist() {
+      try {
+        var s = localStorage.getItem(TEST_CHECKLIST_KEY);
+        var arr = s ? JSON.parse(s) : null;
+        if (!Array.isArray(arr) || arr.length !== TEST_CHECKLIST_LEN) {
+          return new Array(TEST_CHECKLIST_LEN).fill(false);
+        }
+        return arr.slice(0, TEST_CHECKLIST_LEN);
+      } catch (e) { return new Array(TEST_CHECKLIST_LEN).fill(false); }
+    }
+    function setTestChecklistItem(index, checked) {
+      var arr = getTestChecklist();
+      if (index >= 0 && index < arr.length) {
+        arr[index] = !!checked;
+        try { localStorage.setItem(TEST_CHECKLIST_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+    }
+    function allTestsPassed() {
+      var arr = getTestChecklist();
+      return arr.length === TEST_CHECKLIST_LEN && arr.every(Boolean);
+    }
+    function resetTestChecklist() {
+      try {
+        localStorage.setItem(TEST_CHECKLIST_KEY, JSON.stringify(new Array(TEST_CHECKLIST_LEN).fill(false)));
+      } catch (e) {}
+      render();
+    }
+
+    var PROOF_ARTIFACTS_KEY = 'jobTrackerProofArtifacts';
+    function getProofArtifacts() {
+      try {
+        var s = localStorage.getItem(PROOF_ARTIFACTS_KEY);
+        var o = s ? JSON.parse(s) : {};
+        return {
+          lovableLink: (o.lovableLink != null) ? String(o.lovableLink).trim() : '',
+          githubLink: (o.githubLink != null) ? String(o.githubLink).trim() : '',
+          deployedUrl: (o.deployedUrl != null) ? String(o.deployedUrl).trim() : ''
+        };
+      } catch (e) { return { lovableLink: '', githubLink: '', deployedUrl: '' }; }
+    }
+    function setProofArtifacts(o) {
+      try {
+        localStorage.setItem(PROOF_ARTIFACTS_KEY, JSON.stringify({
+          lovableLink: (o.lovableLink != null) ? String(o.lovableLink).trim() : '',
+          githubLink: (o.githubLink != null) ? String(o.githubLink).trim() : '',
+          deployedUrl: (o.deployedUrl != null) ? String(o.deployedUrl).trim() : ''
+        }));
+      } catch (e) {}
+    }
+    function validateUrl(url) {
+      if (!url || !url.trim()) return false;
+      var u = url.trim().toLowerCase();
+      return u.indexOf('http://') === 0 || u.indexOf('https://') === 0;
+    }
+    function getProofStepStatus() {
+      var prefs = getPreferences();
+      var digest = getTodayDigest();
+      return [
+        !!(prefs != null),
+        !!(prefs != null),
+        true,
+        true,
+        true,
+        true,
+        !!(digest != null),
+        allTestsPassed()
+      ];
+    }
+    function allProofLinksProvided() {
+      var a = getProofArtifacts();
+      return validateUrl(a.lovableLink) && validateUrl(a.githubLink) && validateUrl(a.deployedUrl);
+    }
+    function getProjectStatus() {
+      var linksOk = allProofLinksProvided();
+      var testsOk = allTestsPassed();
+      if (linksOk && testsOk) return 'Shipped';
+      var a = getProofArtifacts();
+      var anyLink = a.lovableLink || a.githubLink || a.deployedUrl;
+      var arr = getTestChecklist();
+      var anyTest = arr.some(Boolean);
+      if (anyLink || anyTest) return 'In Progress';
+      return 'Not Started';
+    }
+
+    var TEST_ITEMS = [
+      { label: 'Preferences persist after refresh', tooltip: 'Save preferences in Settings, refresh page, confirm form is prefilled.' },
+      { label: 'Match score calculates correctly', tooltip: 'Set preferences, go to Dashboard, confirm job cards show match % and colors.' },
+      { label: '"Show only matches" toggle works', tooltip: 'Enable "Show only jobs above my threshold" on Dashboard; list should filter by min score.' },
+      { label: 'Save job persists after refresh', tooltip: 'Click Save on a job, refresh; job should appear on Saved page.' },
+      { label: 'Apply opens in new tab', tooltip: 'Click Apply on a job card; link should open in a new tab.' },
+      { label: 'Status update persists after refresh', tooltip: 'Change status (Applied/Rejected/Selected), refresh; status should remain.' },
+      { label: 'Status filter works correctly', tooltip: 'Use status dropdown on Dashboard; only jobs with that status should show.' },
+      { label: 'Digest generates top 10 by score', tooltip: 'Generate digest on Digest page; confirm 10 jobs sorted by match score.' },
+      { label: 'Digest persists for the day', tooltip: 'Generate digest, refresh page; same digest should load without regenerating.' },
+      { label: 'No console errors on main pages', tooltip: 'Open Dashboard, Saved, Digest, Settings, Proof; check DevTools console for errors.' }
+    ];
+
+    var toastTimer;
+    function showToast(message) {
+      var el = document.getElementById('kn-toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('kn-toast--visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('kn-toast--visible');
+      }, 2000);
+    }
+
+    function getRoute() {
+      var hash = window.location.hash.slice(1) || '';
+      return hash.replace(/^\/+|\/+$/g, '') || '';
+    }
+
+    function computeMatchScore(job, prefs) {
+      if (!prefs) return 0;
+      var score = 0;
+      var roleKeywords = (prefs.roleKeywords || '').split(',').map(function (k) { return k.trim().toLowerCase(); }).filter(Boolean);
+      var titleLower = (job.title || '').toLowerCase();
+      var descLower = (job.description || '').toLowerCase();
+      for (var i = 0; i < roleKeywords.length; i++) {
+        if (roleKeywords[i] && titleLower.indexOf(roleKeywords[i]) !== -1) { score += 25; break; }
+      }
+      for (var i = 0; i < roleKeywords.length; i++) {
+        if (roleKeywords[i] && descLower.indexOf(roleKeywords[i]) !== -1) { score += 15; break; }
+      }
+      if (prefs.preferredLocations && prefs.preferredLocations.length && prefs.preferredLocations.indexOf(job.location) !== -1) score += 15;
+      if (prefs.preferredMode && prefs.preferredMode.length && prefs.preferredMode.indexOf(job.mode) !== -1) score += 10;
+      if (prefs.experienceLevel && job.experience === prefs.experienceLevel) score += 10;
+      var userSkills = (prefs.skills || '').split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+      var jobSkills = (job.skills || []).map(function (s) { return (s || '').toLowerCase(); });
+      var skillMatch = false;
+      for (var si = 0; si < userSkills.length && !skillMatch; si++) {
+        for (var sj = 0; sj < jobSkills.length; sj++) {
+          if (userSkills[si] && (jobSkills[sj].indexOf(userSkills[si]) !== -1 || jobSkills[sj] === userSkills[si])) { skillMatch = true; break; }
+        }
+      }
+      if (skillMatch) score += 15;
+      if (job.postedDaysAgo != null && job.postedDaysAgo <= 2) score += 5;
+      if (job.source === 'LinkedIn') score += 5;
+      return score > 100 ? 100 : score;
+    }
+
+    function extractSalarySortNum(salaryRange) {
+      if (!salaryRange) return 0;
+      var s = String(salaryRange);
+      var m = s.match(/₹?\s*(\d+)(?:k|K)?/);
+      if (m) return parseInt(m[1], 10) * (s.indexOf('k') !== -1 || s.indexOf('K') !== -1 ? 1 : 1);
+      var m2 = s.match(/(\d+)\s*[-–]\s*(\d+)/);
+      if (m2) return parseInt(m2[1], 10);
+      var m3 = s.match(/(\d+)/);
+      return m3 ? parseInt(m3[1], 10) : 0;
+    }
+
+    function getFilteredJobs() {
+      var keyword = (document.getElementById('filter-keyword') && document.getElementById('filter-keyword').value) ? document.getElementById('filter-keyword').value.trim().toLowerCase() : '';
+      var location = document.getElementById('filter-location') ? document.getElementById('filter-location').value : '';
+      var mode = document.getElementById('filter-mode') ? document.getElementById('filter-mode').value : '';
+      var experience = document.getElementById('filter-experience') ? document.getElementById('filter-experience').value : '';
+      var source = document.getElementById('filter-source') ? document.getElementById('filter-source').value : '';
+      var statusFilter = document.getElementById('filter-status') ? document.getElementById('filter-status').value : '';
+      var sort = document.getElementById('filter-sort') ? document.getElementById('filter-sort').value : 'latest';
+      var onlyAboveThreshold = document.getElementById('filter-only-matches') ? document.getElementById('filter-only-matches').checked : false;
+      var prefs = getPreferences();
+      var minScore = (prefs && prefs.minMatchScore != null) ? prefs.minMatchScore : 40;
+
+      var list = JOBS.filter(function (j) {
+        if (keyword && j.title.toLowerCase().indexOf(keyword) === -1 && j.company.toLowerCase().indexOf(keyword) === -1) return false;
+        if (location && j.location !== location) return false;
+        if (mode && j.mode !== mode) return false;
+        if (experience && j.experience !== experience) return false;
+        if (source && j.source !== source) return false;
+        if (statusFilter && getJobStatus(j.id) !== statusFilter) return false;
+        return true;
+      });
+
+      var scored = list.map(function (j) {
+        return { job: j, matchScore: computeMatchScore(j, prefs) };
+      });
+      if (onlyAboveThreshold) {
+        scored = scored.filter(function (x) { return x.matchScore >= minScore; });
+      }
+      if (sort === 'latest') {
+        scored.sort(function (a, b) { return a.job.postedDaysAgo - b.job.postedDaysAgo; });
+      } else if (sort === 'match') {
+        scored.sort(function (a, b) { return b.matchScore - a.matchScore; });
+      } else if (sort === 'salary') {
+        scored.sort(function (a, b) {
+          var na = extractSalarySortNum(a.job.salaryRange);
+          var nb = extractSalarySortNum(b.job.salaryRange);
+          return nb - na;
+        });
+      } else {
+        scored.sort(function (a, b) { return b.job.postedDaysAgo - a.job.postedDaysAgo; });
+      }
+      return scored;
+    }
+
+    function postedLabel(days) {
+      if (days === 0) return 'Today';
+      if (days === 1) return '1 day ago';
+      return days + ' days ago';
+    }
+
+    function sourceBadgeClass(s) {
+      if (s === 'LinkedIn') return 'kn-badge--linkedin';
+      if (s === 'Naukri') return 'kn-badge--naukri';
+      if (s === 'Indeed') return 'kn-badge--indeed';
+      return '';
+    }
+    function matchBadgeClass(score) {
+      if (score >= 80) return 'kn-match-badge--high';
+      if (score >= 60) return 'kn-match-badge--mid';
+      if (score >= 40) return 'kn-match-badge--neutral';
+      return 'kn-match-badge--low';
+    }
+
+    function jobCardHtml(job, isSavedJob, matchScore) {
+      var saved = isSaved(job.id);
+      var saveBtn = isSavedJob
+        ? '<button type="button" class="kn-btn kn-btn--secondary kn-job-unsave" data-id="' + job.id + '">Unsave</button>'
+        : (saved ? '<button type="button" class="kn-btn kn-btn--secondary kn-job-unsave" data-id="' + job.id + '">Saved</button>' : '<button type="button" class="kn-btn kn-btn--secondary kn-job-save" data-id="' + job.id + '">Save</button>');
+      var scoreBadge = matchScore != null
+        ? '<span class="kn-match-badge ' + matchBadgeClass(matchScore) + '">' + matchScore + '% match</span>'
+        : '';
+      var currentStatus = getJobStatus(job.id);
+      var statusGroup = '<div class="kn-status-group">';
+      STATUS_OPTIONS.forEach(function (opt) {
+        var active = currentStatus === opt ? ' is-active' : '';
+        statusGroup += '<button type="button" class="kn-status-btn' + active + ' kn-job-status-btn" data-id="' + escapeHtml(job.id) + '" data-status="' + escapeHtml(opt) + '">' + escapeHtml(opt) + '</button>';
+      });
+      statusGroup += '</div>';
+      return '<div class="kn-job-card" data-id="' + job.id + '">' +
+        '<div class="kn-job-card__row" style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--kn-space-2);flex-wrap:wrap;">' +
+        '<div class="kn-job-card__title">' + escapeHtml(job.title) + '</div>' +
+        (scoreBadge ? '<div>' + scoreBadge + '</div>' : '') +
+        '</div>' +
+        '<div class="kn-job-card__company">' + escapeHtml(job.company) + '</div>' +
+        '<div class="kn-job-card__meta">' +
+        escapeHtml(job.location) + ' · ' + escapeHtml(job.mode) + ' · ' + escapeHtml(job.experience) + ' · ' + escapeHtml(job.salaryRange) +
+        '</div>' +
+        '<div class="kn-job-card__meta">' +
+        '<span class="kn-badge ' + sourceBadgeClass(job.source) + '">' + escapeHtml(job.source) + '</span>' +
+        '<span class="kn-job-card__posted">' + postedLabel(job.postedDaysAgo) + '</span>' +
+        '</div>' +
+        statusGroup +
+        '<div class="kn-job-card__actions">' +
+        '<button type="button" class="kn-btn kn-btn--primary kn-job-view" data-id="' + job.id + '">View</button>' +
+        saveBtn +
+        '<a href="' + escapeHtml(job.applyUrl) + '" target="_blank" rel="noopener" class="kn-btn kn-btn--secondary">Apply</a>' +
+        '</div>' +
+        '</div>';
+    }
+    function escapeHtml(s) {
+      if (!s) return '';
+      var div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    function renderDashboard() {
+      var locSelect = document.getElementById('filter-location');
+      if (locSelect && locSelect.options.length <= 1) {
+        var locs = [];
+        JOBS.forEach(function (j) { if (j.location && locs.indexOf(j.location) === -1) locs.push(j.location); });
+        locs.sort();
+        locs.forEach(function (loc) { locSelect.appendChild(new Option(loc, loc)); });
+      }
+      var prefs = getPreferences();
+      var bannerEl = document.getElementById('dashboard-prefs-banner');
+      if (bannerEl) bannerEl.style.display = prefs ? 'none' : 'block';
+
+      var scoredList = getFilteredJobs();
+      var cardsEl = document.getElementById('job-cards');
+      var emptyEl = document.getElementById('dashboard-empty');
+      if (!cardsEl) return;
+      cardsEl.innerHTML = '';
+      for (var i = 0; i < scoredList.length; i++) {
+        var item = scoredList[i];
+        cardsEl.innerHTML += jobCardHtml(item.job, false, item.matchScore);
+      }
+      if (emptyEl) {
+        emptyEl.style.display = scoredList.length === 0 ? 'block' : 'none';
+        cardsEl.style.display = scoredList.length === 0 ? 'none' : 'flex';
+      }
+    }
+
+    function renderSaved() {
+      var ids = getSavedIds();
+      var jobs = ids.map(function (id) { return JOBS.find(function (j) { return j.id === id; }); }).filter(Boolean);
+      var cardsEl = document.getElementById('saved-cards');
+      var emptyEl = document.getElementById('saved-empty');
+      if (!cardsEl) return;
+      cardsEl.innerHTML = '';
+      jobs.forEach(function (job) { cardsEl.innerHTML += jobCardHtml(job, true, null); });
+      if (emptyEl) {
+        emptyEl.style.display = jobs.length === 0 ? 'block' : 'none';
+        cardsEl.style.display = jobs.length === 0 ? 'none' : 'flex';
+      }
+    }
+
+    function digestToPlainText(digest) {
+      if (!digest || !digest.jobs || !digest.jobs.length) return 'No matching roles today. Check again tomorrow.';
+      var lines = ['Top 10 Jobs For You — 9AM Digest', digest.date || '', ''];
+      digest.jobs.forEach(function (item, i) {
+        var j = item.job;
+        lines.push((i + 1) + '. ' + (j.title || '') + ' at ' + (j.company || ''));
+        lines.push('   Location: ' + (j.location || '') + ' | Experience: ' + (j.experience || '') + ' | Match: ' + (item.matchScore || 0) + '%');
+        lines.push('   Apply: ' + (j.applyUrl || ''));
+        lines.push('');
+      });
+      lines.push('This digest was generated based on your preferences.');
+      return lines.join('\n');
+    }
+    var MAILTO_BODY_MAX = 1800;
+    function digestToPlainTextForEmail(digest) {
+      var full = digestToPlainText(digest);
+      if (full.length <= MAILTO_BODY_MAX) return full;
+      return full.slice(0, MAILTO_BODY_MAX - 20) + '\n\n...(truncated)';
+    }
+    function fallbackCopyText(text, done) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) done();
+      } catch (err) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderDigest() {
+      var noPrefs = document.getElementById('digest-no-prefs');
+      var content = document.getElementById('digest-content');
+      var card = document.getElementById('digest-card');
+      var empty = document.getElementById('digest-empty');
+      var genBtn = document.getElementById('digest-generate');
+      var copyBtn = document.getElementById('digest-copy');
+      var emailLink = document.getElementById('digest-email');
+      var prefs = getPreferences();
+      if (!noPrefs || !content) return;
+      if (!prefs) {
+        noPrefs.style.display = 'block';
+        content.style.display = 'none';
+        return;
+      }
+      noPrefs.style.display = 'none';
+      content.style.display = 'block';
+      var todayEl = document.getElementById('digest-today-date');
+      if (todayEl) todayEl.textContent = 'Today: ' + todayDisplayStr();
+      var updatesEl = document.getElementById('digest-status-updates');
+      if (updatesEl) {
+        var updates = getStatusUpdates().slice(0, 10);
+        if (updates.length === 0) {
+          updatesEl.innerHTML = '<p style="margin:0;color:var(--kn-text-muted);font-size:var(--kn-text-size-sm);">No status updates yet.</p>';
+        } else {
+          var html = '';
+          updates.forEach(function (u) {
+            var d = u.dateChanged ? (function (iso) {
+              try {
+                var dt = new Date(iso);
+                var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                return months[dt.getMonth()] + ' ' + dt.getDate() + ', ' + dt.getFullYear();
+              } catch (e) { return iso; }
+            })(u.dateChanged) : '';
+            html += '<div class="kn-digest-item" style="padding: var(--kn-space-2) 0;">' +
+              '<div class="kn-digest-item__title">' + escapeHtml(u.title || '') + '</div>' +
+              '<div class="kn-digest-item__company">' + escapeHtml(u.company || '') + '</div>' +
+              '<div class="kn-digest-item__meta">' + escapeHtml(u.status) + (d ? ' · ' + escapeHtml(d) : '') + '</div>' +
+              '</div>';
+          });
+          updatesEl.innerHTML = html;
+        }
+      }
+      var digest = getTodayDigest();
+      if (digest && digest.jobs && digest.jobs.length > 0) {
+        empty.style.display = 'none';
+        card.style.display = 'block';
+        copyBtn.style.display = 'inline-flex';
+        emailLink.style.display = 'inline-flex';
+        genBtn.style.display = 'none';
+        var dateDisplay = digest.date ? (function(dStr) { var p = dStr.split('-'); if (p.length !== 3) return dStr; var months = ['January','February','March','April','May','June','July','August','September','October','November','December']; return months[parseInt(p[1],10) - 1] + ' ' + parseInt(p[2],10) + ', ' + p[0]; })(digest.date) : todayDisplayStr();
+        var cardHtml = '<div class="kn-digest-header"><h1>Top 10 Jobs For You — 9AM Digest</h1><p class="kn-digest-header__date">' + escapeHtml(dateDisplay) + '</p></div>';
+        digest.jobs.forEach(function (item) {
+          var j = item.job;
+          cardHtml += '<div class="kn-digest-item">' +
+            '<div class="kn-digest-item__title">' + escapeHtml(j.title) + '</div>' +
+            '<div class="kn-digest-item__company">' + escapeHtml(j.company) + '</div>' +
+            '<div class="kn-digest-item__meta">' + escapeHtml(j.location) + ' · ' + escapeHtml(j.experience) + ' · ' + (item.matchScore || 0) + '% match</div>' +
+            '<div class="kn-digest-item__actions"><a href="' + escapeHtml(j.applyUrl) + '" target="_blank" rel="noopener" class="kn-btn kn-btn--primary">Apply</a></div>' +
+            '</div>';
+        });
+        cardHtml += '<div class="kn-digest-footer">This digest was generated based on your preferences.</div>';
+        card.innerHTML = cardHtml;
+        copyBtn.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var text = digestToPlainText(digest);
+          var done = function () {
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy Digest to Clipboard'; }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {
+              fallbackCopyText(text, done);
+            });
+          } else {
+            fallbackCopyText(text, done);
+          }
+        };
+        (function () {
+          var bodyText = digestToPlainTextForEmail(digest);
+          var mailtoUrl = 'mailto:?subject=' + encodeURIComponent('My 9AM Job Digest') + '&body=' + encodeURIComponent(bodyText);
+          emailLink.href = mailtoUrl;
+          emailLink.onclick = function (e) {
+            e.preventDefault();
+            window.location.href = mailtoUrl;
+          };
+        })();
+      } else if (digest && digest.jobs && digest.jobs.length === 0) {
+        empty.style.display = 'none';
+        card.style.display = 'block';
+        copyBtn.style.display = 'none';
+        emailLink.style.display = 'none';
+        genBtn.style.display = 'inline-flex';
+        card.innerHTML = '<div class="kn-digest-header"><h1>Top 10 Jobs For You — 9AM Digest</h1><p class="kn-digest-header__date">' + escapeHtml(digest.date || todayStr()) + '</p></div>' +
+          '<div class="kn-digest-empty"><p>No matching roles today. Check again tomorrow.</p></div>' +
+          '<div class="kn-digest-footer">This digest was generated based on your preferences.</div>';
+        genBtn.onclick = function () {
+          var data = generateDigestData();
+          if (!data) return;
+          setTodayDigest(data);
+          render();
+        };
+      } else {
+        card.style.display = 'none';
+        copyBtn.style.display = 'none';
+        emailLink.style.display = 'none';
+        genBtn.style.display = 'inline-flex';
+        empty.style.display = 'block';
+        genBtn.onclick = function () {
+          var data = generateDigestData();
+          if (!data) return;
+          setTodayDigest(data);
+          render();
+        };
+        return;
+      }
+      genBtn.onclick = function () {
+        var data = generateDigestData();
+        if (!data) return;
+        setTodayDigest(data);
+        render();
+      };
+    }
+
+    function updateTestSummary() {
+      var arr = getTestChecklist();
+      var passed = arr.filter(Boolean).length;
+      var summaryEl = document.getElementById('test-summary');
+      var warningEl = document.getElementById('test-warning');
+      var shipLink = document.getElementById('test-ship-link');
+      if (summaryEl) summaryEl.textContent = 'Tests Passed: ' + passed + ' / 10';
+      if (warningEl) warningEl.style.display = passed < 10 ? 'block' : 'none';
+      if (shipLink) {
+        if (passed === 10) {
+          shipLink.style.pointerEvents = '';
+          shipLink.style.opacity = '1';
+        } else {
+          shipLink.style.pointerEvents = 'none';
+          shipLink.style.opacity = '0.6';
+        }
+      }
+    }
+
+    function renderTestChecklist() {
+      var arr = getTestChecklist();
+      for (var i = 0; i < TEST_CHECKLIST_LEN && i < arr.length; i++) {
+        var cb = document.getElementById('test-' + i);
+        if (cb) {
+          cb.checked = arr[i];
+          cb.onchange = (function (idx) {
+            return function () {
+              setTestChecklistItem(idx, this.checked);
+              updateTestSummary();
+            };
+          })(i);
+        }
+      }
+      updateTestSummary();
+      var resetBtn = document.getElementById('test-reset');
+      if (resetBtn) resetBtn.onclick = resetTestChecklist;
+    }
+
+    function renderShip() {
+      var el = document.getElementById('ship-route-content');
+      if (!el) return;
+      if (allTestsPassed()) {
+        el.innerHTML = '<h1 class="kn-route__heading">Ship</h1>' +
+          '<p class="kn-route__sub" style="margin-bottom: var(--kn-space-3);">All tests passed. Ready to ship.</p>' +
+          '<div class="kn-ship-unlocked"><p>You have completed the test checklist. Proceed with deployment.</p></div>';
+      } else {
+        el.innerHTML = '<h1 class="kn-route__heading">Ship</h1>' +
+          '<p class="kn-route__sub" style="margin-bottom: var(--kn-space-3);">Complete the test checklist to unlock.</p>' +
+          '<div class="kn-ship-locked">' +
+          '<p><strong>Complete all 10 tests in the Test checklist to unlock Ship.</strong></p>' +
+          '<p><a href="#/jt/07-test" class="kn-btn kn-btn--primary">Go to Test</a></p>' +
+          '</div>';
+      }
+    }
+
+    function renderProof() {
+      var artifacts = getProofArtifacts();
+      var lovableEl = document.getElementById('proof-lovable');
+      var githubEl = document.getElementById('proof-github');
+      var deployedEl = document.getElementById('proof-deployed');
+      if (lovableEl) { lovableEl.value = artifacts.lovableLink; }
+      if (githubEl) { githubEl.value = artifacts.githubLink; }
+      if (deployedEl) { deployedEl.value = artifacts.deployedUrl; }
+
+      var steps = getProofStepStatus();
+      document.querySelectorAll('.kn-proof-step-status').forEach(function (span) {
+        var i = parseInt(span.getAttribute('data-step'), 10);
+        span.textContent = (steps[i] ? 'Completed' : 'Pending');
+        span.className = 'kn-proof-step-status ' + (steps[i] ? 'is-completed' : 'is-pending');
+      });
+
+      var status = getProjectStatus();
+      var badgeEl = document.getElementById('proof-status-badge');
+      if (badgeEl) {
+        badgeEl.textContent = status;
+        badgeEl.className = 'kn-proof-status-badge is-' + status.toLowerCase().replace(' ', '-');
+      }
+      var shippedMsgEl = document.getElementById('proof-shipped-msg');
+      if (shippedMsgEl) shippedMsgEl.style.display = status === 'Shipped' ? 'block' : 'none';
+
+      function setError(id, msg) {
+        var err = document.getElementById(id);
+        if (err) { err.textContent = msg || ''; err.className = 'kn-proof-error' + (msg ? ' is-error' : ''); }
+      }
+      function saveArtifact(field, value) {
+        var a = getProofArtifacts();
+        if (field === 'lovable') a.lovableLink = value;
+        if (field === 'github') a.githubLink = value;
+        if (field === 'deployed') a.deployedUrl = value;
+        setProofArtifacts(a);
+        render();
+      }
+      function validateAndSave(inputId, field, errorId) {
+        var input = document.getElementById(inputId);
+        var errEl = document.getElementById(errorId);
+        if (!input) return;
+        var val = input.value.trim();
+        if (!val) {
+          setError(errorId, '');
+          saveArtifact(field, val);
+          return;
+        }
+        if (!validateUrl(val)) {
+          setError(errorId, 'Enter a valid URL (http:// or https://)');
+          return;
+        }
+        setError(errorId, '');
+        saveArtifact(field, val);
+      }
+
+      if (lovableEl) {
+        lovableEl.onblur = function () { validateAndSave('proof-lovable', 'lovable', 'proof-lovable-error'); };
+        lovableEl.oninput = function () { setError('proof-lovable-error', ''); };
+      }
+      if (githubEl) {
+        githubEl.onblur = function () { validateAndSave('proof-github', 'github', 'proof-github-error'); };
+        githubEl.oninput = function () { setError('proof-github-error', ''); };
+      }
+      if (deployedEl) {
+        deployedEl.onblur = function () { validateAndSave('proof-deployed', 'deployed', 'proof-deployed-error'); };
+        deployedEl.oninput = function () { setError('proof-deployed-error', ''); };
+      }
+
+      var copyBtn = document.getElementById('proof-copy-submission');
+      if (copyBtn) {
+        copyBtn.onclick = function () {
+          var a = getProofArtifacts();
+          var text = '------------------------------------------\n' +
+            'Job Notification Tracker — Final Submission\n\n' +
+            'Lovable Project:\n' + (a.lovableLink || '(not set)') + '\n\n' +
+            'GitHub Repository:\n' + (a.githubLink || '(not set)') + '\n\n' +
+            'Live Deployment:\n' + (a.deployedUrl || '(not set)') + '\n\n' +
+            'Core Features:\n' +
+            '- Intelligent match scoring\n' +
+            '- Daily digest simulation\n' +
+            '- Status tracking\n' +
+            '- Test checklist enforced\n' +
+            '------------------------------------------';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { copyBtn.textContent = 'Copied!'; setTimeout(function () { copyBtn.textContent = 'Copy Final Submission'; }, 2000); }).catch(function () { copyBtn.textContent = 'Copy Final Submission'; });
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed'; ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              copyBtn.textContent = 'Copied!';
+              setTimeout(function () { copyBtn.textContent = 'Copy Final Submission'; }, 2000);
+            } catch (e) {}
+            document.body.removeChild(ta);
+          }
+        };
+      }
+    }
+
+    function openModal(job) {
+      var el = document.getElementById('job-modal-content');
+      if (!el) return;
+      var skillsHtml = job.skills && job.skills.length ? '<div class="kn-modal__section"><div class="kn-modal__section-title">Skills</div><div class="kn-modal__skills">' + job.skills.map(function (s) { return '<span>' + escapeHtml(s) + '</span>'; }).join('') + '</div></div>' : '';
+      el.innerHTML = '<div class="kn-modal__title">' + escapeHtml(job.title) + '</div>' +
+        '<div class="kn-modal__company">' + escapeHtml(job.company) + '</div>' +
+        '<div class="kn-modal__section"><div class="kn-modal__section-title">Description</div><p class="kn-modal__description">' + escapeHtml(job.description) + '</p></div>' +
+        skillsHtml +
+        '<div class="kn-modal__actions"><a href="' + escapeHtml(job.applyUrl) + '" target="_blank" rel="noopener" class="kn-btn kn-btn--primary">Apply</a><button type="button" class="kn-btn kn-btn--secondary kn-modal__close" id="modal-close">Close</button></div>';
+      document.getElementById('job-modal').classList.add('is-open');
+      document.getElementById('job-modal').setAttribute('aria-hidden', 'false');
+      document.getElementById('modal-close').onclick = closeModal;
+    }
+    function closeModal() {
+      document.getElementById('job-modal').classList.remove('is-open');
+      document.getElementById('job-modal').setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('job-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    function content(route) {
+      switch (route) {
+        case '':
+          return '<div class="kn-landing">' +
+            '<h1 class="kn-landing__headline">Stop Missing The Right Jobs.</h1>' +
+            '<p class="kn-landing__sub">Precision-matched job discovery delivered daily at 9AM.</p>' +
+            '<a href="#/settings" class="kn-cta">Start Tracking</a>' +
+            '</div>';
+        case 'settings':
+          var locOpts = [];
+          JOBS.forEach(function (j) { if (j.location && locOpts.indexOf(j.location) === -1) locOpts.push(j.location); });
+          locOpts.sort();
+          var locOptionsHtml = locOpts.map(function (loc) { return '<option value="' + escapeHtml(loc) + '">' + escapeHtml(loc) + '</option>'; }).join('');
+          return '<h1 class="kn-route__heading">Settings</h1>' +
+            '<p class="kn-route__sub" style="margin-bottom: var(--kn-space-4);">Set your preferences for intelligent matching.</p>' +
+            '<form class="kn-form" id="settings-form" onsubmit="return false">' +
+            '<div class="kn-field"><label class="kn-label" for="role-keywords">Role keywords (comma-separated)</label><input type="text" class="kn-input" id="role-keywords" placeholder="e.g. React, Backend, SDE" /></div>' +
+            '<div class="kn-field"><label class="kn-label" for="preferred-locations">Preferred locations (multi-select)</label><select class="kn-select kn-multi-select" id="preferred-locations" multiple>' + locOptionsHtml + '</select></div>' +
+            '<div class="kn-field"><label class="kn-label">Preferred mode</label><div class="kn-checkbox-group"><label><input type="checkbox" name="preferred-mode" value="Remote" /> Remote</label><label><input type="checkbox" name="preferred-mode" value="Hybrid" /> Hybrid</label><label><input type="checkbox" name="preferred-mode" value="Onsite" /> Onsite</label></div></div>' +
+            '<div class="kn-field"><label class="kn-label" for="experience-level">Experience level</label><select class="kn-select" id="experience-level"><option value="">Any</option><option value="Fresher">Fresher</option><option value="0-1">0-1</option><option value="1-3">1-3</option><option value="3-5">3-5</option></select></div>' +
+            '<div class="kn-field"><label class="kn-label" for="skills">Skills (comma-separated)</label><input type="text" class="kn-input" id="skills" placeholder="e.g. Java, React, Python" /></div>' +
+            '<div class="kn-field"><label class="kn-label">Minimum match score (0–100)</label><div class="kn-slider-row"><input type="range" id="min-match-score" min="0" max="100" value="40" /><span class="kn-slider-value" id="min-match-score-value">40</span></div></div>' +
+            '<div class="kn-form-actions"><button type="button" class="kn-btn kn-btn--primary" id="settings-save">Save preferences</button></div>' +
+            '</form>';
+        case 'dashboard':
+          return '<div class="kn-dashboard">' +
+            '<div class="kn-banner" id="dashboard-prefs-banner" style="display:none;">Set your preferences to activate intelligent matching. <a href="#/settings">Go to Settings</a></div>' +
+            '<div class="kn-toggle-row"><label><input type="checkbox" id="filter-only-matches" /> Show only jobs above my threshold</label></div>' +
+            '<div class="kn-filter-bar">' +
+            '<input type="text" class="kn-input" id="filter-keyword" placeholder="Search title or company" />' +
+            '<select class="kn-select" id="filter-location"><option value="">All locations</option></select>' +
+            '<select class="kn-select" id="filter-mode"><option value="">All modes</option><option value="Remote">Remote</option><option value="Hybrid">Hybrid</option><option value="Onsite">Onsite</option></select>' +
+            '<select class="kn-select" id="filter-experience"><option value="">All experience</option><option value="Fresher">Fresher</option><option value="0-1">0-1</option><option value="1-3">1-3</option><option value="3-5">3-5</option></select>' +
+            '<select class="kn-select" id="filter-source"><option value="">All sources</option><option value="LinkedIn">LinkedIn</option><option value="Naukri">Naukri</option><option value="Indeed">Indeed</option></select>' +
+            '<select class="kn-select" id="filter-status"><option value="">All</option><option value="Not Applied">Not Applied</option><option value="Applied">Applied</option><option value="Rejected">Rejected</option><option value="Selected">Selected</option></select>' +
+            '<select class="kn-select" id="filter-sort"><option value="latest">Latest</option><option value="oldest">Oldest</option><option value="match">Match Score</option><option value="salary">Salary</option></select>' +
+            '</div>' +
+            '<div id="job-cards-container"><div class="kn-job-cards" id="job-cards"></div><div class="kn-empty-state" id="dashboard-empty" style="display:none;"><h1 class="kn-empty-state__heading">No roles match your criteria.</h1><p class="kn-empty-state__sub">Adjust filters or lower threshold.</p></div></div>' +
+            '</div>';
+        case 'saved':
+          return '<div class="kn-dashboard">' +
+            '<h1 class="kn-route__heading" style="margin-bottom: var(--kn-space-2);">Saved</h1>' +
+            '<div id="saved-cards-container"><div class="kn-job-cards" id="saved-cards"></div><div class="kn-empty-state" id="saved-empty" style="display:none;"><h1 class="kn-empty-state__heading">No saved jobs.</h1><p class="kn-empty-state__sub">Jobs you save from the Dashboard will appear here.</p></div></div>' +
+            '</div>';
+        case 'digest':
+          return '<div class="kn-digest-wrap">' +
+            '<div class="kn-digest-block" id="digest-no-prefs" style="display:none;">' +
+            '<p><strong>Set preferences to generate a personalized digest.</strong></p>' +
+            '<a href="#/settings" class="kn-btn kn-btn--primary">Go to Settings</a>' +
+            '</div>' +
+            '<div id="digest-content" style="display:none;">' +
+            '<p class="kn-digest-today" id="digest-today-date"></p>' +
+            '<div class="kn-digest-actions">' +
+            '<button type="button" class="kn-btn kn-btn--primary" id="digest-generate">Generate Today\'s 9AM Digest (Simulated)</button>' +
+            '<button type="button" class="kn-btn kn-btn--secondary" id="digest-copy" style="display:none;">Copy Digest to Clipboard</button>' +
+            '<a href="#" class="kn-btn kn-btn--secondary" id="digest-email" style="display:none;">Create Email Draft</a>' +
+            '</div>' +
+            '<div class="kn-digest-card" id="digest-card" style="display:none;"></div>' +
+            '<div class="kn-digest-empty" id="digest-empty">' +
+            '<p>Generate your daily digest to see top 10 jobs by match score.</p>' +
+            '</div>' +
+            '<div class="kn-digest-card" id="digest-status-updates-wrap" style="margin-top: var(--kn-space-4);">' +
+            '<h2 class="kn-digest-header" style="font-size: 1.125rem; margin-bottom: var(--kn-space-2);">Recent Status Updates</h2>' +
+            '<div id="digest-status-updates"></div>' +
+            '</div>' +
+            '<p class="kn-digest-note" id="digest-note">Demo Mode: Daily 9AM trigger simulated manually.</p>' +
+            '</div>' +
+            '</div>';
+        case 'proof':
+          return '<h1 class="kn-route__heading">Proof</h1>' +
+            '<p class="kn-route__sub" style="margin-bottom: var(--kn-space-3);">Placeholder for artifact collection.</p>' +
+            '<div class="kn-proof-placeholder">' +
+            '<p style="margin: 0; color: var(--kn-text-muted); font-size: var(--kn-text-size-sm);">Artifact collection will be built in the next step.</p>' +
+            '<p style="margin: var(--kn-space-3) 0 0;"><a href="#/jt/07-test" class="kn-btn kn-btn--secondary">Run test checklist</a></p>' +
+            '<p style="margin: var(--kn-space-2) 0 0;"><a href="#/jt/proof" class="kn-link">Final proof & submission</a></p>' +
+            '</div>';
+        case 'jt/07-test':
+          var testItemsHtml = '';
+          TEST_ITEMS.forEach(function (item, i) {
+            var tooltipPart = item.tooltip
+              ? ' <span class="kn-test-tooltip-trigger" title="' + escapeHtml(item.tooltip) + '">How to test</span>'
+              : '';
+            testItemsHtml += '<li class="kn-test-item">' +
+              '<input type="checkbox" id="test-' + i + '" class="kn-test-checkbox" data-index="' + i + '" />' +
+              '<label for="test-' + i + '">' + escapeHtml(item.label) + tooltipPart + '</label>' +
+              '</li>';
+          });
+          return '<div class="kn-route" style="max-width: 640px;">' +
+            '<h1 class="kn-route__heading">Test Checklist</h1>' +
+            '<p class="kn-route__sub" style="margin-bottom: var(--kn-space-4);">Verify all items before shipping.</p>' +
+            '<p class="kn-test-summary" id="test-summary">Tests Passed: 0 / 10</p>' +
+            '<p class="kn-test-warning" id="test-warning" style="display:none;">Resolve all issues before shipping.</p>' +
+            '<ul class="kn-test-list" id="test-list">' + testItemsHtml + '</ul>' +
+            '<div class="kn-test-actions">' +
+            '<button type="button" class="kn-btn kn-btn--secondary" id="test-reset">Reset Test Status</button>' +
+            '<a href="#/jt/08-ship" class="kn-btn kn-btn--primary" id="test-ship-link" style="pointer-events:none;opacity:0.6;">Go to Ship</a>' +
+            '</div>' +
+            '</div>';
+        case 'jt/proof':
+          var proofSteps = [
+            'Preferences configured and persist',
+            'Match score calculates correctly',
+            '"Show only matches" toggle works',
+            'Save job persists after refresh',
+            'Apply opens in new tab',
+            'Status tracking and filter work',
+            'Digest generates and persists',
+            'Test checklist (10/10) passed'
+          ];
+          var proofStepsHtml = proofSteps.map(function (label, i) {
+            return '<li class="kn-proof-step"><span class="kn-proof-step-status" data-step="' + i + '"></span> ' + escapeHtml(label) + '</li>';
+          }).join('');
+          return '<div class="kn-route" style="max-width: 720px;">' +
+            '<h1 class="kn-route__heading">Project 1 — Job Notification Tracker</h1>' +
+            '<p class="kn-proof-status-badge" id="proof-status-badge"></p>' +
+            '<p class="kn-proof-shipped-msg" id="proof-shipped-msg" style="display:none;">Project 1 Shipped Successfully.</p>' +
+            '<section class="kn-proof-section" aria-labelledby="proof-steps-heading">' +
+            '<h2 id="proof-steps-heading" class="kn-proof-section-heading">Step Completion Summary</h2>' +
+            '<ul class="kn-proof-steps" id="proof-steps">' + proofStepsHtml + '</ul>' +
+            '</section>' +
+            '<section class="kn-proof-section" aria-labelledby="proof-artifacts-heading">' +
+            '<h2 id="proof-artifacts-heading" class="kn-proof-section-heading">Artifact Collection Inputs</h2>' +
+            '<p class="kn-proof-required">Required:</p>' +
+            '<div class="kn-proof-field">' +
+            '<label for="proof-lovable">Lovable Project Link</label>' +
+            '<input type="url" id="proof-lovable" class="kn-input kn-proof-input" placeholder="https://..." />' +
+            '<span class="kn-proof-error" id="proof-lovable-error" aria-live="polite"></span>' +
+            '</div>' +
+            '<div class="kn-proof-field">' +
+            '<label for="proof-github">GitHub Repository Link</label>' +
+            '<input type="url" id="proof-github" class="kn-input kn-proof-input" placeholder="https://..." />' +
+            '<span class="kn-proof-error" id="proof-github-error" aria-live="polite"></span>' +
+            '</div>' +
+            '<div class="kn-proof-field">' +
+            '<label for="proof-deployed">Deployed URL (Vercel or equivalent)</label>' +
+            '<input type="url" id="proof-deployed" class="kn-input kn-proof-input" placeholder="https://..." />' +
+            '<span class="kn-proof-error" id="proof-deployed-error" aria-live="polite"></span>' +
+            '</div>' +
+            '</section>' +
+            '<div class="kn-proof-actions">' +
+            '<button type="button" class="kn-btn kn-btn--primary" id="proof-copy-submission">Copy Final Submission</button>' +
+            '</div>' +
+            '</div>';
+        case 'jt/08-ship':
+          return '<div class="kn-route" id="ship-route-content"></div>';
+        default:
+          return '<h1 class="kn-route__heading">Home</h1>' +
+            '<p class="kn-route__sub">This section will be built in the next step.</p>';
+      }
+    }
+
+    function render() {
+      var route = getRoute();
+      var el = document.getElementById('route-content');
+      if (el) el.innerHTML = content(route);
+
+      if (route === 'dashboard') {
+        renderDashboard();
+        ['filter-keyword', 'filter-location', 'filter-mode', 'filter-experience', 'filter-source', 'filter-status', 'filter-sort', 'filter-only-matches'].forEach(function (id) {
+          var node = document.getElementById(id);
+          if (node) {
+            node.oninput = node.onchange = renderDashboard;
+          }
+        });
+      } else if (route === 'settings') {
+        prefillSettings();
+        var saveBtn = document.getElementById('settings-save');
+        var minSlider = document.getElementById('min-match-score');
+        var minValue = document.getElementById('min-match-score-value');
+        if (saveBtn) {
+          saveBtn.onclick = saveSettings;
+        }
+        if (minSlider && minValue) {
+          minSlider.oninput = function () { minValue.textContent = minSlider.value; };
+        }
+      } else if (route === 'saved') {
+        renderSaved();
+      } else if (route === 'digest') {
+        renderDigest();
+      } else if (route === 'jt/07-test') {
+        renderTestChecklist();
+      } else if (route === 'jt/proof') {
+        renderProof();
+      } else if (route === 'jt/08-ship') {
+        renderShip();
+      }
+
+      document.querySelectorAll('.kn-nav__link').forEach(function (a) {
+        a.classList.toggle('is-active', a.getAttribute('data-route') === route);
+      });
+
+      var nav = document.getElementById('nav');
+      var toggle = document.getElementById('nav-toggle');
+      if (nav && toggle && window.innerWidth <= 768) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    document.getElementById('route-content').addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.classList) return;
+      if (target.classList.contains('kn-job-view')) {
+        var id = target.getAttribute('data-id');
+        var job = JOBS.find(function (j) { return j.id === id; });
+        if (job) openModal(job);
+        e.preventDefault();
+      } else if (target.classList.contains('kn-job-save')) {
+        var id = target.getAttribute('data-id');
+        if (id) { saveJob(id); render(); }
+        e.preventDefault();
+      } else if (target.classList.contains('kn-job-unsave')) {
+        var id = target.getAttribute('data-id');
+        if (id) { unsaveJob(id); render(); }
+        e.preventDefault();
+      } else if (target.classList.contains('kn-job-status-btn')) {
+        var id = target.getAttribute('data-id');
+        var status = target.getAttribute('data-status');
+        if (id && status) {
+          var job = JOBS.find(function (j) { return j.id === id; });
+          setJobStatus(id, status, job || null);
+          render();
+        }
+        e.preventDefault();
+      }
+    });
+
+    document.getElementById('nav').addEventListener('click', function (e) {
+      if (e.target.classList.contains('kn-nav__link') && window.innerWidth <= 768) {
+        document.getElementById('nav').classList.remove('is-open');
+        document.getElementById('nav-toggle').setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.getElementById('nav-toggle').addEventListener('click', function () {
+      var nav = document.getElementById('nav');
+      var open = nav.classList.toggle('is-open');
+      this.setAttribute('aria-expanded', open);
+    });
+
+    window.addEventListener('hashchange', render);
+    window.addEventListener('load', render);
+  </script>
+</body>
+</html>
