@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KodNest Premium Build System — Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+</head>
+<body>
+  <div class="kn-page">
+    <!-- Top Bar -->
+    <header class="kn-top-bar">
+      <span class="kn-top-bar__project">Project Name</span>
+      <span class="kn-top-bar__progress">Step 2 / 5</span>
+      <span class="kn-top-bar__status">
+        <span class="kn-badge kn-badge--progress">In Progress</span>
+      </span>
+    </header>
+
+    <!-- Context Header -->
+    <section class="kn-context-header">
+      <h1 class="kn-heading-xl">Define the scope</h1>
+      <p class="kn-context-header__sub">Specify what you want built so the system can generate the right prompt.</p>
+    </section>
+
+    <!-- Main: Workspace + Panel -->
+    <main class="kn-main">
+      <div class="kn-workspace">
+        <div class="kn-card">
+          <h2 class="kn-heading">Primary workspace</h2>
+          <p>This is where the main product interaction happens. Use clean cards and the spacing scale. No crowding.</p>
+          <p style="margin-top: var(--kn-space-2);">Example form elements:</p>
+          <div style="margin-top: var(--kn-space-2); max-width: 360px;">
+            <label class="kn-label" for="ds-input">Label</label>
+            <input type="text" id="ds-input" class="kn-input" placeholder="Placeholder" />
+          </div>
+          <div style="margin-top: var(--kn-space-3); display: flex; flex-wrap: wrap; gap: var(--kn-space-2);">
+            <button type="button" class="kn-btn kn-btn--primary">Primary action</button>
+            <button type="button" class="kn-btn kn-btn--secondary">Secondary</button>
+          </div>
+        </div>
+        <div class="kn-card" style="margin-top: var(--kn-space-3);">
+          <h2 class="kn-heading">Empty state</h2>
+          <div class="kn-empty-state">
+            <p class="kn-empty-state__title">No items yet</p>
+            <p class="kn-context-header__sub" style="margin: 0;">Provide a clear next action so the screen never feels dead.</p>
+            <div class="kn-empty-state__action">
+              <button type="button" class="kn-btn kn-btn--primary">Add first item</button>
+            </div>
+          </div>
+        </div>
+        <div class="kn-card" style="margin-top: var(--kn-space-3);">
+          <h2 class="kn-heading">Error state</h2>
+          <div class="kn-error-state">
+            <p class="kn-error-state__title">Build failed</p>
+            <p style="margin: 0; font-size: var(--kn-text-size-sm);">The generator could not complete. Usually this is due to an invalid or empty prompt.</p>
+            <p class="kn-error-state__fix">Shorten the prompt, remove special characters, and try again. If it persists, use Add Screenshot to share what you see.</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="kn-panel">
+        <p style="font-size: var(--kn-text-size-sm); color: var(--kn-text-muted); margin-bottom: var(--kn-space-2);">Step explanation. Keep it short. Clear purpose, no hype.</p>
+        <div class="kn-prompt-box" id="ds-prompt" data-prompt="Build a settings page with role keywords, preferred locations (multi-select), and a minimum match score slider. Save preferences to localStorage and show a banner on the dashboard when not set.">
+          Build a settings page with role keywords, preferred locations (multi-select), and a minimum match score slider. Save preferences to localStorage and show a banner on the dashboard when not set.
+        </div>
+        <div class="kn-panel-actions">
+          <button type="button" class="kn-btn kn-btn--secondary" id="ds-copy">Copy</button>
+          <button type="button" class="kn-btn kn-btn--primary">Build in Lovable</button>
+          <button type="button" class="kn-btn kn-btn--secondary">It Worked</button>
+          <button type="button" class="kn-btn kn-btn--secondary">Error</button>
+          <button type="button" class="kn-btn kn-btn--secondary">Add Screenshot</button>
+        </div>
+        <p style="margin-top: var(--kn-space-3); font-size: var(--kn-text-size-sm); color: var(--kn-text-muted);">Same border radius and hover treatment everywhere. Calm styling.</p>
+      </aside>
+    </main>
+
+    <!-- Proof Footer -->
+    <footer class="kn-proof-footer">
+      <ul class="kn-proof-footer__list">
+        <li class="kn-proof-footer__item">
+          <input type="checkbox" id="proof-ui" aria-describedby="proof-ui-desc">
+          <label for="proof-ui" id="proof-ui-desc">UI Built</label>
+        </li>
+        <li class="kn-proof-footer__item">
+          <input type="checkbox" id="proof-logic" aria-describedby="proof-logic-desc">
+          <label for="proof-logic" id="proof-logic-desc">Logic Working</label>
+        </li>
+        <li class="kn-proof-footer__item">
+          <input type="checkbox" id="proof-test" aria-describedby="proof-test-desc">
+          <label for="proof-test" id="proof-test-desc">Test Passed</label>
+        </li>
+        <li class="kn-proof-footer__item">
+          <input type="checkbox" id="proof-deployed" aria-describedby="proof-deployed-desc">
+          <label for="proof-deployed" id="proof-deployed-desc">Deployed</label>
+        </li>
+      </ul>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var copyBtn = document.getElementById('ds-copy');
+      var promptEl = document.getElementById('ds-prompt');
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener('click', function () {
+          var text = (promptEl.getAttribute('data-prompt') || promptEl.textContent || '').trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              copyBtn.textContent = 'Copied';
+              setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+            });
+          } else {
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

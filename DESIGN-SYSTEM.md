@@ -212,7 +212,7 @@ Use these CSS custom properties only. Do not introduce new values.
 
 **Buttons:** `.kn-btn`, `.kn-btn--primary`, `.kn-btn--secondary`
 
-**Form:** `.kn-input`, `.kn-textarea`
+**Form:** `.kn-label`, `.kn-input`, `.kn-textarea`
 
 **Badges:** `.kn-badge`, `.kn-badge--not-started`, `.kn-badge--progress`, `.kn-badge--shipped`
 

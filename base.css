@@ -154,8 +154,8 @@ p:last-child { margin-bottom: 0; }
 }
 
 .kn-btn--primary:hover {
-  background: #6d0000;
-  border-color: #6d0000;
+  background: var(--kn-accent-hover);
+  border-color: var(--kn-accent-hover);
 }
 
 .kn-btn--secondary {
@@ -190,7 +190,21 @@ p:last-child { margin-bottom: 0; }
 
 .kn-input:focus-visible,
 .kn-textarea:focus-visible {
+  border-color: var(--kn-border-focus);
   box-shadow: 0 0 0 2px var(--kn-background), 0 0 0 4px var(--kn-accent);
+}
+
+.kn-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.kn-label {
+  display: block;
+  font-size: var(--kn-text-size-sm);
+  font-weight: 500;
+  color: var(--kn-text);
+  margin-bottom: var(--kn-space-1);
 }
 
 .kn-card {

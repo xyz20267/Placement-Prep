@@ -17,6 +17,7 @@
   --kn-text-muted: rgba(17, 17, 17, 0.7);
   --kn-border: rgba(17, 17, 17, 0.12);
   --kn-border-focus: var(--kn-accent);
+  --kn-accent-hover: #6d0000;
 }
 
 :root {
